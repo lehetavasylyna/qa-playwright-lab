@@ -24,11 +24,8 @@ test.describe('Таблиця даних', () => {
   test('сортування за прізвищем упорядковує стовпець', async ({ page }) => {
     await page.locator('#table1 thead th').first().click();
 
-    const names = await page
-      .locator('#table1 tbody tr td:first-child')
-      .allTextContents();
-
-    expect(names).toEqual([...names].sort());
+    await expect(page.locator('#table1 tbody tr td:first-child'))
+      .toHaveText(['Bach', 'Conway', 'Doe', 'Smith']);
   });
 
   test('сума значень стовпця відповідає очікуваній', async ({ page }) => {

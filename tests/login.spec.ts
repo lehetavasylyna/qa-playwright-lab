@@ -9,11 +9,13 @@ test.describe('Вхід до системи', () => {
     await loginPage.open();
   });
 
-  test('користувач із коректними даними потрапляє до каталогу', async ({ loginPage, page }) => {
-    await loginPage.loginAs(USERS.standard.username, USERS.standard.password);
+  test('користувач із коректними даними потрапляє до каталогу',
+    { tag: '@smoke' },
+    async ({ loginPage, page }) => {
+      await loginPage.loginAs(USERS.standard.username, USERS.standard.password);
 
-    await expect(page).toHaveURL(/inventory\.html/);
-  });
+      await expect(page).toHaveURL(/inventory\.html/);
+    });
 
   test('заблокований користувач отримує повідомлення про помилку', async ({ loginPage, page }) => {
     await loginPage.loginAs(USERS.locked.username, USERS.locked.password);

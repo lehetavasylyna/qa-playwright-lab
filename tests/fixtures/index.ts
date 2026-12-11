@@ -27,7 +27,6 @@ function hash(s: string): number {
 export const test = base.extend<Pages & Hooks>({
   // Автоматична фікстура: запускається для кожного тесту
   seedFaker: [
-    // eslint-disable-next-line no-empty-pattern
     async ({}, use, testInfo) => {
       faker.seed(hash(testInfo.titlePath.join(' > ')));
       await use();
