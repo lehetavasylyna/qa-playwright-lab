@@ -1,8 +1,8 @@
 node_modules/
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+.auth/
 .DS_Store
 *.log
-node_modules

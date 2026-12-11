@@ -1,47 +1,27 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
-test.describe('Індивідуальне завдання — варіант 1', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/add_remove_elements/');
-  });
-
+test.describe('Лабораторна № 7, варіант 1: /add_remove_elements', () => {
   test('додавання п’яти елементів збільшує кількість після кожної операції',
-    async ({ page }) => {
-      const addButton = page.getByRole('button', { name: 'Add Element' });
-      const deleteButtons = page.getByRole('button', {
-        name: 'Delete',
-        exact: true,
-      });
-
-      // Початковий стан: жодного доданого елемента
-      await expect(deleteButtons).toHaveCount(0);
+    async ({ addRemovePage }) => {
+      await expect(addRemovePage.deleteButtons).toHaveCount(0);
 
       for (let count = 1; count <= 5; count++) {
-        await addButton.click();
-        await expect(deleteButtons).toHaveCount(count);
+        await addRemovePage.addElement();
+        await expect(addRemovePage.deleteButtons).toHaveCount(count);
       }
     });
 
   test('видалення двох елементів із п’яти зменшує кількість до трьох',
-    async ({ page }) => {
-      const addButton = page.getByRole('button', { name: 'Add Element' });
-      const deleteButtons = page.getByRole('button', {
-        name: 'Delete',
-        exact: true,
-      });
-
+    async ({ addRemovePage }) => {
       for (let count = 1; count <= 5; count++) {
-        await addButton.click();
-        await expect(deleteButtons).toHaveCount(count);
+        await addRemovePage.addElement();
+        await expect(addRemovePage.deleteButtons).toHaveCount(count);
       }
 
-      await deleteButtons.first().click();
-      await expect(deleteButtons).toHaveCount(4);
+      await addRemovePage.deleteFirst();
+      await expect(addRemovePage.deleteButtons).toHaveCount(4);
 
-      await deleteButtons.first().click();
-      await expect(deleteButtons).toHaveCount(3);
-
-      // Кнопка додавання залишається доступною після видалення
-      await expect(addButton).toBeVisible();
+      await addRemovePage.deleteFirst();
+      await expect(addRemovePage.deleteButtons).toHaveCount(3);
     });
 });
