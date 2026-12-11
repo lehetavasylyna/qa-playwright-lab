@@ -1,34 +1,45 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const SHOP = 'https://www.saucedemo.com';
+const AUTH = '.auth/standard.json';
 
 export default defineConfig({
   testDir: './tests',
   timeout: 30_000,
   expect: { timeout: 7_000 },
   fullyParallel: true,
-  retries: 0,
-  reporter: [['html', { open: 'never' }], ['list']],
+  // Режим конвеєра вмикається змінною CI (її задає Docker-образ і GitHub Actions)
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 2 : undefined,
+  reporter: [['list'], ['html', { open: 'never' }], ['allure-playwright']],
   use: {
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     actionTimeout: 10_000,
   },
   projects: [
-    // Вхід виконується один раз; baseURL потрібен, бо setup викликає page.goto('/')
     { name: 'setup', testMatch: /auth\.setup\.ts/, use: { baseURL: SHOP } },
     {
       name: 'chromium',
       testIgnore: /the-internet\//,
-      use: {
-        ...devices['Desktop Chrome'],
-        baseURL: SHOP,
-        storageState: '.auth/standard.json',
-      },
+      use: { ...devices['Desktop Chrome'], baseURL: SHOP, storageState: AUTH },
       dependencies: ['setup'],
     },
     {
-      name: 'the-internet', // лабораторна № 7: без входу й без збереженого стану
+      name: 'firefox',
+      testIgnore: /the-internet\//,
+      use: { ...devices['Desktop Firefox'], baseURL: SHOP, storageState: AUTH },
+      dependencies: ['setup'],
+    },
+    {
+      name: 'webkit',
+      testIgnore: /the-internet\//,
+      use: { ...devices['Desktop Safari'], baseURL: SHOP, storageState: AUTH },
+      dependencies: ['setup'],
+    },
+    {
+      name: 'the-internet',
       testMatch: /the-internet\/.*\.spec\.ts/,
       timeout: 45_000,
       expect: { timeout: 10_000 },
